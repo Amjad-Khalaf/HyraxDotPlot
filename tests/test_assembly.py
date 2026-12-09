@@ -99,3 +99,88 @@ def test_from_fai_malformed_record(tmp_path):
 
     with pytest.raises(ValueError, match="Invalid FAI"):
         Assembly.from_fai(path)
+
+
+def test_reorder_contigs(example_assembly):
+    reordered = example_assembly.reorder(["contig_3", "contig_1", "contig_2"])
+
+    assert list(reordered.contigs) == [
+        "contig_3",
+        "contig_1",
+        "contig_2",
+    ]
+
+
+def test_reorder_offsets(example_assembly):
+    reordered = example_assembly.reorder(["contig_3", "contig_1", "contig_2"])
+
+    assert reordered.contigs["contig_3"].offset == 0
+    assert reordered.contigs["contig_1"].offset == 400
+    assert reordered.contigs["contig_2"].offset == 1400
+
+
+def test_reorder_preserves_total_length(example_assembly):
+    reordered = example_assembly.reorder(["contig_3", "contig_1", "contig_2"])
+
+    assert reordered.total_length == example_assembly.total_length
+
+
+def test_reorder_preserves_contig_lengths(example_assembly):
+    reordered = example_assembly.reorder(["contig_3", "contig_1", "contig_2"])
+
+    for name, contig in example_assembly.contigs.items():
+        assert reordered.contigs[name].length == contig.length
+
+
+def test_reorder_preserves_original(example_assembly):
+    reordered = example_assembly.reorder(["contig_3", "contig_1", "contig_2"])
+
+    assert reordered is not example_assembly
+
+    assert list(example_assembly.contigs) == [
+        "contig_1",
+        "contig_2",
+        "contig_3",
+    ]
+
+    assert example_assembly.contigs["contig_3"].offset == 1600
+
+
+def test_reorder_global_coordinates(example_assembly):
+    reordered = example_assembly.reorder(["contig_3", "contig_1", "contig_2"])
+
+    assert reordered.to_global("contig_1", 200) == 600
+    assert reordered.to_global("contig_2", 100) == 1500
+    assert reordered.to_global("contig_3", 100) == 100
+
+
+def test_reorder_original_order(example_assembly):
+    reordered = example_assembly.reorder(list(example_assembly.contigs))
+
+    assert reordered == example_assembly
+
+
+@pytest.mark.parametrize(
+    "order,message",
+    [
+        (
+            ["contig_1", "contig_1", "contig_3"],
+            "duplicate",
+        ),
+        (
+            ["contig_1", "contig_2", "unknown"],
+            "Unknown contigs",
+        ),
+        (
+            ["contig_1", "contig_2"],
+            "Missing contigs",
+        ),
+        (
+            [],
+            "Missing contigs",
+        ),
+    ],
+)
+def test_invalid_contig_order(example_assembly, order, message):
+    with pytest.raises(ValueError, match=message):
+        example_assembly.reorder(order)

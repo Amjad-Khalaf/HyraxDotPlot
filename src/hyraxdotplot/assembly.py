@@ -59,3 +59,33 @@ class Assembly:
         if not 0 <= position <= contig.length:
             raise ValueError("Position is outside contig boundaries")
         return contig.offset + position
+
+    def reorder(self, order: list[list]) -> "Assembly":
+        """Returns a new assembly with contigs in the supplied order.
+
+        Contig offsets will be recalculated from zero."""
+
+        if len(order) != len(set(order)):
+            raise ValueError("Contig order contains duplicates names, please fix it.")
+
+        original_names = set(self.contigs)
+        requested_names = set(order)
+
+        unknown = requested_names - original_names
+        missing = original_names - requested_names
+
+        if unknown:
+            raise ValueError(f"Unknown contigs {', '.join(sorted(unknown))}")
+        if missing:
+            raise ValueError(f"Missing contigs {', '.join(sorted(missing))}")
+
+        contigs: dict[str, Contig] = {}
+        offset = 0
+
+        for name in order:
+            original = self.contigs[name]
+            contig = Contig(name=original.name, length=original.length, offset=offset)
+            contigs[name] = contig
+            offset = contig.end
+
+        return Assembly(contigs=contigs)
