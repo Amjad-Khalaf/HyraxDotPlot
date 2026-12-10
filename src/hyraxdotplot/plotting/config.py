@@ -37,3 +37,18 @@ class DotPlotConfig:
 
         if not 0 <= self.identity_min < self.identity_max <= 100:
             raise ValueError("Invalid identity colour range...")
+
+
+@dataclass(frozen=True)
+class LayoutConfig:
+    """Configure the arrangment of the dotplot and coverage tracks"""
+
+    coverage_height: int = 150
+    coverage_width: int = 180
+    coverage_colour: str = "#56B4E9"
+
+    def __post_init__(self) -> None:
+        if self.coverage_height <= 0:
+            raise ValueError("Coverage height must be positive")
+        if self.coverage_width <= 0:
+            raise ValueError("Coverage width must be positive")
