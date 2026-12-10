@@ -161,7 +161,9 @@ def test_contig_labels(example_plot):
     assert y_axis.major_label_overrides == {750: "contig_5", 2000: "contig_6"}
 
 
-def test_disable_contig_boundaries(projected_alignments, query_assembly, target_assembly):
+def test_disable_contig_boundaries(
+    projected_alignments, query_assembly, target_assembly
+):
     plot = create_dotplot(
         projected_alignments,
         query_assembly,

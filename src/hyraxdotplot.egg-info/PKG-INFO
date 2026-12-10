@@ -3,8 +3,11 @@ Name: hyraxdotplot
 Version: 3.0.0.dev0
 Summary: Interactive genome alignment visualisation
 Requires-Python: >=3.10
-Requires-Dist: bokeh
+Requires-Dist: bokeh<4,>=3.4
 Requires-Dist: matplotlib
+Requires-Dist: shiny
+Requires-Dist: shinywidgets
+Requires-Dist: jupyter_bokeh
 Provides-Extra: dev
 Requires-Dist: pytest; extra == "dev"
 Requires-Dist: pytest-cov; extra == "dev"

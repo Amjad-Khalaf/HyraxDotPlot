@@ -191,3 +191,31 @@ def test_complete_projection_pipeline(
 
     assert results[1].x_coordinates == (1100, 1400)
     assert results[1].y_coordinates == (2300, 2000)
+
+
+def test_projection_after_query_reordering():
+    query = Assembly.from_fai(FIXTURE_DIR / "example.fai")
+    target = Assembly.from_fai(FIXTURE_DIR / "target.fai")
+    alignments = parse_paf(FIXTURE_DIR / "example.paf")
+    reordered = query.reorder(["contig_3", "contig_1", "contig_2"])
+
+    projected = project_alignments(alignments, reordered, target)
+    assert projected[0].x_coordinates == (600, 1000)
+    assert projected[1].x_coordinates == (1500, 1800)
+    assert projected[2].x_coordinates == (0, 200)
+    assert projected[0].y_coordinates == (400, 800)
+    assert projected[1].y_coordinates == (2300, 2000)
+
+
+def test_projection_after_target_reordering():
+    query = Assembly.from_fai(FIXTURE_DIR / "example.fai")
+    target = Assembly.from_fai(FIXTURE_DIR / "target.fai")
+    alignments = parse_paf(FIXTURE_DIR / "example.paf")
+    reordered = target.reorder(["contig_6", "contig_5"])
+
+    projected = project_alignments(alignments, query, reordered)
+    assert projected[0].y_coordinates == (1400, 1800)
+    assert projected[1].y_coordinates == (800, 500)
+    assert projected[2].y_coordinates == (1100, 1300)
+
+    assert projected[1].alignment.is_reverse

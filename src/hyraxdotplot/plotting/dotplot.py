@@ -100,15 +100,16 @@ def add_contig_boundaries(
     for contig in target_assembly.contigs.values():
         if contig.offset == 0:
             continue
-    
+
         boundary = Span(
             location=contig.offset,
             dimension="width",
             line_color=config.boundary_colour,
             line_width=config.boundary_width,
         )
-    
+
         plot.add_layout(boundary)
+
 
 def add_contig_labels(
     plot: figure,

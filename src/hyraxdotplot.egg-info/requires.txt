@@ -1,5 +1,8 @@
-bokeh
+bokeh<4,>=3.4
 matplotlib
+shiny
+shinywidgets
+jupyter_bokeh
 
 [dev]
 pytest

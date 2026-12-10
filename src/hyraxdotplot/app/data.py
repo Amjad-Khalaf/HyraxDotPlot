@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from pathlib import Path 
+from pathlib import Path
 from typing import Literal
 
 from hyraxdotplot.assembly import Assembly
@@ -7,6 +7,7 @@ from hyraxdotplot.models import Alignment
 from hyraxdotplot.parsers.nucmer import parse_nucmer
 from hyraxdotplot.parsers.paf import parse_paf
 from hyraxdotplot.validation import validate_alignments
+
 
 @dataclass
 class LoadedData:
@@ -21,7 +22,13 @@ class LoadedData:
         """Return the number of loaded alignments"""
         return len(self.alignments)
 
-def load_data(query_path: str | Path, target_path: str | Path, alignment_path: str | Path, alignment_format: Literal["paf", "nucmer"]) -> LoadedData:
+
+def load_data(
+    query_path: str | Path,
+    target_path: str | Path,
+    alignment_path: str | Path,
+    alignment_format: Literal["paf", "nucmer"],
+) -> LoadedData:
     """Load and validate all required input files"""
 
     query = Assembly.from_fai(query_path)
@@ -35,5 +42,7 @@ def load_data(query_path: str | Path, target_path: str | Path, alignment_path: s
         raise ValueError(f"Unsupported alignment format: {alignment_format}")
 
     validate_alignments(alignments, query, target)
-    
-    return LoadedData(query_assembly=query, target_assembly=target, alignments=alignments)
+
+    return LoadedData(
+        query_assembly=query, target_assembly=target, alignments=alignments
+    )

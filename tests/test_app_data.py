@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pytest
@@ -6,7 +5,6 @@ import pytest
 from hyraxdotplot.app.data import LoadedData, load_data
 from hyraxdotplot.assembly import Assembly
 from hyraxdotplot.models import Alignment
-
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 
@@ -26,18 +24,13 @@ def test_loaded_data_type(example_data):
 
 
 def test_loaded_assemblies(example_data):
-    assert isinstance(
-        example_data.query_assembly, Assembly
-    )
-    assert isinstance(
-        example_data.target_assembly, Assembly
-    )
+    assert isinstance(example_data.query_assembly, Assembly)
+    assert isinstance(example_data.target_assembly, Assembly)
 
 
 def test_loaded_alignments(example_data):
     assert all(
-        isinstance(alignment, Alignment)
-        for alignment in example_data.alignments
+        isinstance(alignment, Alignment) for alignment in example_data.alignments
     )
 
 
