@@ -1,10 +1,10 @@
 from bokeh.embed import file_html
-from bokeh.plotting import figure
+from bokeh.models import LayoutDOM
 from bokeh.resources import INLINE
 from shiny import ui
 
 
-def embed_bokeh_plot(plot: figure, height: int = 700):
+def embed_bokeh_plot(plot: LayoutDOM, height: int = 700):
     """Embed an interactive, resizable Bokeh figure in Shiny."""
     if height <= 0:
         raise ValueError("Iframe height must be positive")

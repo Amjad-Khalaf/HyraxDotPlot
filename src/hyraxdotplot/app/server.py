@@ -2,13 +2,13 @@ from uuid import uuid4
 
 from shiny import reactive, render, req
 
-from hyraxdotplot.app.data import load_data
+from hyraxdotplot.app.data import load_coverage, load_data
 from hyraxdotplot.app.embed import embed_bokeh_plot
 from hyraxdotplot.app.ordering import create_contig_ordering
 from hyraxdotplot.filtering import AlignmentFilter, filter_alignments
-from hyraxdotplot.plotting.config import DotPlotConfig
-from hyraxdotplot.plotting.dotplot import create_dotplot
-from hyraxdotplot.projection import project_alignments
+from hyraxdotplot.plotting.config import DotPlotConfig, LayoutConfig
+from hyraxdotplot.plotting.layout import create_plot_layout
+from hyraxdotplot.projection import project_alignments, project_coverage_windows
 
 
 def server(input, output, session):
@@ -121,13 +121,79 @@ def server(input, output, session):
             identity_max=identity_max,
         )
 
+    @reactive.calc
+    def query_coverage():
+        coverage_file = input.query_coverage_file()
+
+        if not coverage_file:
+            return None
+
+        data = loaded_data()
+
+        return load_coverage(
+            path=coverage_file[0]["datapath"],
+            assembly=data.query_assembly,
+        )
+
+    @reactive.calc
+    def target_coverage():
+        coverage_file = input.target_coverage_file()
+
+        if not coverage_file:
+            return None
+
+        data = loaded_data()
+
+        return load_coverage(
+            path=coverage_file[0]["datapath"],
+            assembly=data.target_assembly,
+        )
+
+    @reactive.calc
+    def projected_query_coverage():
+        if not input.show_query_coverage():
+            return None
+
+        windows = query_coverage()
+
+        if windows is None:
+            return None
+
+        return project_coverage_windows(
+            windows,
+            query_assembly(),
+        )
+
+    @reactive.calc
+    def projected_target_coverage():
+        if not input.show_target_coverage():
+            return None
+
+        windows = target_coverage()
+
+        if windows is None:
+            return None
+
+        return project_coverage_windows(
+            windows,
+            target_assembly(),
+        )
+
+    def layout_config():
+        return LayoutConfig(
+            coverage_height=150, coverage_width=180, coverage_colour="#56B4E9"
+        )
+
     @render.ui
     def dotplot():
-        plot = create_dotplot(
-            projected_alignments(),
-            query_assembly(),
-            target_assembly(),
-            plot_config(),
+        plot = create_plot_layout(
+            alignments=projected_alignments(),
+            query_assembly=query_assembly(),
+            target_assembly=target_assembly(),
+            query_coverage=projected_query_coverage(),
+            target_coverage=projected_target_coverage(),
+            dotplot_config=plot_config(),
+            layout_config=layout_config(),
         )
         plot.sizing_mode = "stretch_both"
         return embed_bokeh_plot(plot)
@@ -139,6 +205,8 @@ def server(input, output, session):
         try:
             data = loaded_data()
             filtered = filtered_alignments()
+            query_windows = query_coverage()
+            target_windows = target_coverage()
         except (ValueError, OSError) as exc:
             return f"Input error: {exc}"
 
@@ -146,6 +214,17 @@ def server(input, output, session):
         retained = len(filtered)
 
         percentage = 100 * retained / total if total > 0 else 0
+
+        query_coverage_summary = (
+            "Not provided"
+            if query_windows is None
+            else f"{len(query_windows):,} windows"
+        )
+        target_coverage_summary = (
+            "Not provided"
+            if target_windows is None
+            else f"{len(target_windows):,} windows"
+        )
 
         return (
             f"Query contigs: "
@@ -159,4 +238,6 @@ def server(input, output, session):
             f"Total alignments: {total:,}\n"
             f"Displayed alignments: {retained:,}\n"
             f"Retained: {percentage:.2f}%"
+            f"Query coverage: {query_coverage_summary}"
+            f"Target coverage: {target_coverage_summary}"
         )

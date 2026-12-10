@@ -33,6 +33,25 @@ app_ui = ui.page_sidebar(
             multiple=False,
         ),
         ui.hr(),
+        ui.h4("Coverage tracks"),
+        ui.input_file(
+            "query_coverage_file",
+            "Query coverage (X)",
+            accept=[".bed", ".bedgraph", ".bg", ".txt", ".tsv"],
+            multiple=False,
+        ),
+        ui.input_file(
+            "target_coverage_file",
+            "Target coverage (Y)",
+            accept=[".bed", ".bedgraph", ".bg", ".txt", ".tsv"],
+            multiple=False,
+        ),
+        ui.help_text(
+            "Optional coverage files containing at least four tab-separated columns: contig, start, end, and coverage"
+        ),
+        ui.input_checkbox("show_query_coverage", "Show query coverage", value=True),
+        ui.input_checkbox("show_target_coverage", "Show target coverage", value=True),
+        ui.hr(),
         ui.h4("Alignment filters"),
         ui.input_slider(
             "min_identity", "Minimum identity (%)", min=0, max=100, value=90, step=0.5

@@ -3,10 +3,12 @@ from pathlib import Path
 from typing import Literal
 
 from hyraxdotplot.assembly import Assembly
+from hyraxdotplot.coverage import CoverageWindow
 from hyraxdotplot.models import Alignment
+from hyraxdotplot.parsers.bed import parse_bed
 from hyraxdotplot.parsers.nucmer import parse_nucmer
 from hyraxdotplot.parsers.paf import parse_paf
-from hyraxdotplot.validation import validate_alignments
+from hyraxdotplot.validation import validate_alignments, validate_coverage_windows
 
 
 @dataclass
@@ -46,3 +48,9 @@ def load_data(
     return LoadedData(
         query_assembly=query, target_assembly=target, alignments=alignments
     )
+
+
+def load_coverage(path: str | Path, assembly: Assembly) -> list[CoverageWindow]:
+    windows = parse_bed(path)
+    validate_coverage_windows(windows, assembly)
+    return windows
