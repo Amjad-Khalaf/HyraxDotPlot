@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 
 from hyraxdotplot.assembly import Assembly
+from hyraxdotplot.coverage import CoverageWindow
 from hyraxdotplot.models import Alignment
-from hyraxdotplot.validation import validate_alignment
+from hyraxdotplot.validation import validate_alignment, validate_coverage_window
 
 
 @dataclass(frozen=True)
@@ -63,3 +64,38 @@ def project_alignments(
         project_alignment(alignment, query_assembly, target_assembly)
         for alignment in alignments
     ]
+
+
+@dataclass(frozen=True)
+class ProjectedCoverageWindow:
+    """Represents a coverage window in the global assembly coordinates"""
+
+    window: CoverageWindow
+    global_start: int
+    global_end: int
+
+    @property
+    def midpoint(self) -> float:
+        return (self.global_start + self.global_end) / 2
+
+    @property
+    def span(self) -> int:
+        return self.global_end - self.global_start
+
+
+def project_coverage_window(
+    window: CoverageWindow, assembly: Assembly
+) -> ProjectedCoverageWindow:
+    validate_coverage_window(window, assembly)
+
+    return ProjectedCoverageWindow(
+        window=window,
+        global_start=assembly.to_global(window.contig, window.start),
+        global_end=assembly.to_global(window.contig, window.end),
+    )
+
+
+def project_coverage_windows(
+    windows: list[CoverageWindow], assembly: Assembly
+) -> list[ProjectedCoverageWindow]:
+    return [project_coverage_window(window, assembly) for window in windows]

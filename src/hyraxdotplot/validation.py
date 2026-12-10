@@ -1,4 +1,5 @@
 from hyraxdotplot.assembly import Assembly
+from hyraxdotplot.coverage import CoverageWindow
 from hyraxdotplot.models import Alignment
 
 """Up to this point, all internal checks and unit tests confirm the integrity of the generated objects. The point of this part is to check whether the Alignment and Assembly objects are coherent"""
@@ -43,3 +44,28 @@ def validate_alignments(
             validate_alignment(alignment, query_assembly, target_assembly)
         except ValueError as exc:
             raise ValueError(f"Alignment {index}: {exc}") from exc
+
+
+def validate_coverage_window(window: CoverageWindow, assembly: Assembly) -> None:
+    """Validate a coverage window against its corresponding assemblies"""
+
+    if window.contig not in assembly.contigs:
+        raise ValueError(f"Unknown coverage contig: {window.contig}")
+
+    contig = assembly.contigs[window.contig]
+    if window.end > contig.length:
+        raise ValueError(
+            f"Coverage window end coordinate exceeds contigs length... {window.contig}  ({window.end} > {contig.length})"
+        )
+
+
+def validate_coverage_windows(
+    windows: list[CoverageWindow], assembly: Assembly
+) -> None:
+    """Validate a collection of coverage windowS against their corresponding assemblies"""
+
+    for index, window in enumerate(windows, start=1):
+        try:
+            validate_coverage_window(window, assembly)
+        except ValueError as exc:
+            raise ValueError(f"Coverage window {index}: {exc}") from exc

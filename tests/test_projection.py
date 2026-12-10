@@ -4,13 +4,18 @@ from pathlib import Path
 import pytest
 
 from hyraxdotplot.assembly import Assembly
+from hyraxdotplot.coverage import CoverageWindow
 from hyraxdotplot.filtering import AlignmentFilter, filter_alignments
+from hyraxdotplot.parsers.bed import parse_bed
 from hyraxdotplot.parsers.nucmer import parse_nucmer
 from hyraxdotplot.parsers.paf import parse_paf
 from hyraxdotplot.projection import (
     ProjectedAlignment,
+    ProjectedCoverageWindow,
     project_alignment,
     project_alignments,
+    project_coverage_window,
+    project_coverage_windows,
 )
 from hyraxdotplot.validation import validate_alignments
 
@@ -30,6 +35,11 @@ def target_assembly():
 @pytest.fixture
 def example_alignments():
     return parse_paf(FIXTURE_DIR / "example.paf")
+
+
+@pytest.fixture
+def coverage_assembly():
+    return Assembly.from_fai(Path(__file__).parent / "fixtures" / "example.fai")
 
 
 def test_forward_projection(example_alignments, query_assembly, target_assembly):
@@ -219,3 +229,134 @@ def test_projection_after_target_reordering():
     assert projected[2].y_coordinates == (1100, 1300)
 
     assert projected[1].alignment.is_reverse
+
+
+def test_project_first_contig_coverage(coverage_assembly):
+    window = CoverageWindow("contig_1", 100, 300, 25.5)
+
+    projected = project_coverage_window(window, coverage_assembly)
+
+    assert projected.global_start == 100
+    assert projected.global_end == 300
+
+
+def test_project_second_contig_coverage(coverage_assembly):
+    window = CoverageWindow("contig_2", 100, 300, 45.5)
+
+    projected = project_coverage_window(window, coverage_assembly)
+
+    assert projected.global_start == 1100
+    assert projected.global_end == 1300
+
+
+def test_project_third_contig_coverage(coverage_assembly):
+    window = CoverageWindow("contig_3", 0, 400, 15)
+
+    projected = project_coverage_window(window, coverage_assembly)
+
+    assert projected.global_start == 1600
+    assert projected.global_end == 2000
+
+
+def test_project_coverage_preserves_original_window(coverage_assembly):
+    window = CoverageWindow("contig_2", 100, 300, 45.5)
+
+    projected = project_coverage_window(window, coverage_assembly)
+
+    assert projected.window is window
+
+
+def test_projected_coverage_midpoint(coverage_assembly):
+    window = CoverageWindow("contig_2", 100, 300, 45.5)
+
+    projected = project_coverage_window(window, coverage_assembly)
+
+    assert projected.midpoint == 1200
+
+
+def test_projected_coverage_span(coverage_assembly):
+    window = CoverageWindow("contig_2", 100, 300, 45.5)
+
+    projected = project_coverage_window(window, coverage_assembly)
+
+    assert projected.span == 200
+
+
+def test_project_invalid_coverage_contig(coverage_assembly):
+    window = CoverageWindow("unknown", 0, 100, 25)
+
+    with pytest.raises(ValueError, match="Unknown coverage contig"):
+        project_coverage_window(window, coverage_assembly)
+
+
+def test_project_coverage_outside_contig(coverage_assembly):
+    window = CoverageWindow("contig_1", 900, 1100, 25)
+
+    with pytest.raises(
+        ValueError, match="Coverage window end coordinate exceeds contigs length"
+    ):
+        project_coverage_window(window, coverage_assembly)
+
+
+def test_project_empty_coverage_windows(coverage_assembly):
+    assert project_coverage_windows([], coverage_assembly) == []
+
+
+def test_project_coverage_after_reordering(coverage_assembly):
+    window = CoverageWindow("contig_2", 100, 300, 45.5)
+
+    reordered = coverage_assembly.reorder(["contig_2", "contig_1", "contig_3"])
+
+    projected = project_coverage_window(window, reordered)
+
+    assert projected.global_start == 100
+    assert projected.global_end == 300
+    assert projected.window.depth == 45.5
+
+
+def test_project_coverage_reordering_preserves_original(
+    coverage_assembly,
+):
+    window = CoverageWindow("contig_2", 100, 300, 45.5)
+
+    reordered = coverage_assembly.reorder(["contig_2", "contig_1", "contig_3"])
+
+    original_projection = project_coverage_window(window, coverage_assembly)
+
+    reordered_projection = project_coverage_window(window, reordered)
+
+    assert original_projection.global_start == 1100
+    assert reordered_projection.global_start == 100
+
+    assert original_projection.window == reordered_projection.window
+
+
+def test_project_query_coverage_fixture(coverage_assembly):
+    fixtures = Path(__file__).parent / "fixtures"
+
+    windows = parse_bed(fixtures / "query_coverage.bed")
+
+    projected = project_coverage_windows(windows, coverage_assembly)
+
+    assert len(projected) == 10
+
+    assert all(isinstance(window, ProjectedCoverageWindow) for window in projected)
+
+    assert projected[0].global_start == 0
+    assert projected[-1].global_end == 2000
+
+
+def test_project_target_coverage_fixture():
+    fixtures = Path(__file__).parent / "fixtures"
+
+    assembly = Assembly.from_fai(fixtures / "target.fai")
+    windows = parse_bed(fixtures / "target_coverage.bed")
+
+    projected = project_coverage_windows(windows, assembly)
+
+    assert len(projected) == 9
+    assert projected[0].global_start == 0
+    assert projected[-1].global_end == 2500
+
+    assert projected[-1].span == 100
+    assert projected[-1].midpoint == 2450
