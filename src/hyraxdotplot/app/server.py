@@ -99,7 +99,6 @@ def server(input, output, session):
 
     @reactive.calc
     def projected_alignments():
-        data = loaded_data()
         return project_alignments(
             filtered_alignments(),
             query_assembly(),

@@ -89,13 +89,7 @@ class AlignmentFilter:
         if self.query_contigs is not None and alignment.query not in self.query_contigs:
             return False
 
-        if (
-            self.target_contigs is not None
-            and alignment.target not in self.target_contigs
-        ):
-            return False
-
-        return True
+        return self.target_contigs is None or alignment.target in self.target_contigs
 
 
 def filter_alignments(
