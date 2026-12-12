@@ -181,6 +181,7 @@ def create_dotplot(
         y_range=Range1d(start=0, end=target_assembly.total_length),
         tools="pan,wheel_zoom,box_zoom,reset,save",
         active_scroll="wheel_zoom",
+        toolbar_location="above",
     )
 
     plot.xgrid.visible = False

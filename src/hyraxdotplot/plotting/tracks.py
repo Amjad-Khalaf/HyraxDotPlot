@@ -1,6 +1,6 @@
 from typing import Literal
 
-from bokeh.models import ColumnDataSource, HoverTool, Range1d
+from bokeh.models import ColumnDataSource, HoverTool, NoOverlap, Range1d
 from bokeh.plotting import figure
 
 from hyraxdotplot.projection import ProjectedCoverageWindow
@@ -76,7 +76,7 @@ def create_coverage_track(
             height=height,
             y_range=genomic_range,
             x_range=depth_range,
-            y_axis_label="Coverage",
+            x_axis_label="Coverage",
             tools="pan,wheel_zoom,reset",
             active_scroll="wheel_zoom",
             toolbar_location=None,
@@ -106,4 +106,8 @@ def create_coverage_track(
             ],
         )
     )
+    if orientation == "horizontal":
+        plot.yaxis.major_label_policy = NoOverlap(min_distance=15)
+    else:
+        plot.xaxis.major_label_policy = NoOverlap(min_distance=15)
     return plot

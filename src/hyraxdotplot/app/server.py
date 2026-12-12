@@ -112,8 +112,8 @@ def server(input, output, session):
         req(identity_min < identity_max)
         return DotPlotConfig(
             title=input.plot_title(),
-            width=900,
-            height=650,
+            width=700,
+            height=450,
             line_width=input.line_width(),
             show_contig_boundaries=input.show_boundaries(),
             show_contig_labels=input.show_labels(),
@@ -181,7 +181,7 @@ def server(input, output, session):
 
     def layout_config():
         return LayoutConfig(
-            coverage_height=150, coverage_width=180, coverage_colour="#56B4E9"
+            coverage_height=90, coverage_width=80, coverage_colour="#56B4E9"
         )
 
     @render.ui
@@ -237,7 +237,7 @@ def server(input, output, session):
             f"{data.target_assembly.total_length:,}\n"
             f"Total alignments: {total:,}\n"
             f"Displayed alignments: {retained:,}\n"
-            f"Retained: {percentage:.2f}%"
-            f"Query coverage: {query_coverage_summary}"
-            f"Target coverage: {target_coverage_summary}"
+            f"Retained: {percentage:.2f}%\n"
+            f"Query coverage: {query_coverage_summary}\n"
+            f"Target coverage: {target_coverage_summary}\n"
         )
