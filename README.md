@@ -1,273 +1,357 @@
 # HyraxDotPlot
 
 <p align="center">
-
-<img src="https://github.com/user-attachments/assets/8219b9aa-c78c-4c68-a082-96590c80876e" width="500">
-
+    <img src="docs/images/logo.png" width="350" alt="HyraxDotPlot">
 </p>
 
-## About
+<h1 align="center">HyraxDotPlot</h1>
 
-<div align="justify">
+<p align="center">
+    Interactive genome alignment visualisation
+</p>
 
-**H**<sub>(tml-based-output)</sub>yrax**DotPlot** is a tool written in Python (using the library [bokeh](https://docs.bokeh.org/en/latest/), which allows you to quickly and easily generate interactive dot plots from a pair-wise genome file (a [minimap2](https://github.com/lh3/minimap2) paf file, a [FASTGA](https://github.com/thegenemyers/FASTGA) paf file, or a [nucmer coords alignment](https://github.com/mummer4/mummer). It provides you with the options below.
+<p align="center">
+    <img src="https://img.shields.io/badge/version-3.0.0-blue">
+    <img src="https://img.shields.io/badge/python-3.10%2B-blue">
+    <img src="https://github.com/USERNAME/HyraxDotPlot/actions/workflows/ci.yml/badge.svg">
+</p>
 
-1. Loading **quantitative** genomic feature bed files (e.g. for read depth along the genome) as tracks which run parallel to the axes their respective fastas are loaded on.
-2. Loading **qualitative** genomic feature bed files (presence/absence bed files, e.g. for genes of interest or telomere sequence motifs) as highlighted regions on the dot plot.
-3. Loading **qualitative** genomic feature bed files (e.g. for gene annotation bed files) as tracks which run parallel to the axes their respective fastas are loaded on.
+HyraxDotPlot is an interactive genome visualisation application designed for exploring pairwise genome alignments. It enables the generation of dot plots from a given pairwise genome alignment, and the loading of coverage tracks along the query and target genomes.
 
-You can load feature bed files, track bed files, and annotation track bed files on the same plot (or in any combination desired).
+Version 3 introduces a redesigned browser-based interface built using Shiny for Python and Bokeh, alongside a modular architecture and automated unit testing. Sorry this took a long time for me to implement!
 
-HyraxDotPlot is lightweight, and produces a static png, a static svg, and a interactive html file which can be opened in a browser of your choice. In the html output file, you can zoom in down to 1 base-pair resolution, and if the flag `--curation_mode` is used, you can select sequences of interest by tapping them (using the "Tap" tool) and storing their ids in a downloabable list. Additionally, using the "Hover" tool, you also have the ability to easily retrieve query sequence ids, subject sequence ids and match nucleotide identity % by hovering over any alignment of interest. 
+![HyraxDotPlot_interface](docs/images/screenshot.png)
 
-## Update: What's new in version 2?
+## Features
 
-1. paf files can now be used, as long as they contain the `de` tag.
-2. The `--size_threshold` parameter allows you to control the minimum alignment size to be plotted. This is crucial if your alignment of choice does not carry out any chaining, or you are plotting the alignment of two large genomes. I recommend using a minimum of `--size_threshold 1000` for rapid execution (this is set by default).
-3. `--x_annotation_bed_file` and `--y_annotation_bed_file` allow you to load gene/repeat/other annotation bed files as tracks which run parallel to the axes their respective fastas are loaded on.
-4. A colour bar is added at the bottom of all plots automatically to show the identity of the different alignments plotted.
-5. The ability to select contigs/scaffolds/chromosomes/sequences and add them to a downloadable list used to be automatic in the previous version, but now can only be enabled using `--curation_mode`. This was done to increase efficiency.
-6. By default, both a static png and a static svg are generated in addition to the interactive html output file. Even if `--curation_mode` is enabled, the relevant selection and download widgets are not displayed in the static outputs.
-
-</div>
+- Interactive genome-wide dotplots, with zooming and panning.
+- Support for minimap2 PAF and MUMmer NUCMER coordinate files.
+- Alignment filtering by sequence identity, alignment length and orientation.
+- Optional query and target coverage tracks.
+- Interactive drag-and-drop contig ordering.
+- Customisable plot appearance and dimensions.
+- PNG image export.
+- Local execution through a browser-based interface.
 
 ## Installation
 
-<div align="justify">
-  
-To run HyraxDotPlot, you will need a virtual environment with `Python3` and the following installed.
+### Requirements
 
-</div>
+- Python 3.10 or later.
+- Git.
+- Web browser of your choice.
 
-```
-holoviews==1.19.1 
-bokeh==3.6.0
-matplotlib==3.9.2
-selenium==4.25.0
-chromedriver==2.24.1
-webdriver-manager==4.0.2
-firefox==131.0 
-geckodriver==0.35.0 
-```
+### Install from GitHub
 
-<div align="justify">
-  
-Installation is simple, and running the tool requires the script `hyraxdotplot.py` only.
+Clone the repository:
 
-</div>
-
-```
-git clone https://github.com/Amjad-Khalaf/HyraxDotPlot.git
+```bash
+git clone https://github.com/USERNAME/HyraxDotPlot.git
 cd HyraxDotPlot
-python hyraxdotplot.py -h ##check if it's running
 ```
 
-## Usage
+Create a virtual environment:
 
-### 1. Base run
-
-<div align="justify">
-
-To run HyraxDotPlot with base features, generate a `nucmer coords file (with flags -T -l)` or a `paf file with the de tag` for your alignment and an index file (using `samtools faidx`) for each of your fasta files.
-
-</div>
-
-```
-python hyraxdotplot.py --coords_file $FILE --x_index_file $FILE --y_index_file $FILE
-
-options:
-  -h, --help             show this help message and exit
-  --coords_file FILE     nucmer coordinates file generated with -T and -l flags; x axis fasta
-                         should be the query sequence and y axis fasta should be the subject
-                         sequence (i.e. nucmer x.fasta y.fasta)
-  --paf_file FILE        minimap2 paf file generated with -c flag or FastGA paf file with the
-                         "de" tag available; x-axis fasta should be the query sequence and y-axis
-                         fasta should be the subject sequence (i.e. minimap2/FastGA x.fasta y.fasta)
-  --x_index_file FILE    samtools .fai file of fasta to be on x-axis of dotplot
-  --y_index_file FILE    samtools .fai file of fasta to be on y-axis of dotplot
-  --threshold FLOAT      (optional) minimum nucleotide identity of matches to be plotted; default is 90
-  --size_threshold FLOAT (optional) minimum length of matches to be plotted; default is 1000
-  --plot_title STR       (optional) plot title; default is 'HyraxDotPlot'
-  --output_prefix STR    (optional) output file name prefix; default is hyraxdotplot
-  --plot_width INT       (optional) plot width; default is 800
-  --plot_height INT      (optional) plot height; default is 600
-  --curation_mode        (optional) flag that adds tap tool and allows you to select sequences of interest
+```bash
+python -m venv .venv
 ```
 
-<p align="center">
-<img src="https://github.com/user-attachments/assets/8f817163-162d-4d5c-ad0f-f061a5c37a13">
-</p>
+Activate the virtual environment on Linux or macOS:
 
-
-### 2. Load feature bed files
-
-<div align="justify">
-  
-HyraxDotPlot also supports the loading of "qualitative" bed files that outline the location of genomic features (presence/absence bed files, e.g. for genes of interest or telomere sequence motifs), referred to as "feature bed files". These bed files will be loaded as highlighted regions on the dot plot, with a button to toggle them on or off, and a drop down menu to choose colours from. You may load a single bed file for one of the fastas, or a bed file for each fasta. Below is an example of a bed file which can be loaded in this manner. You can load feature bed files, track bed files, and annotation track bed files on the same plot (or in any combination desired).
-
-</div>
-
-```
-##the fourth column will be ignored for feature bed files
-
-ptg000001l      980000  990000  309
-ptg000005l      0       10000   270
-ptg000009l      0       10000   202
-```
-<br>
-
-
-```
-python hyraxdotplot.py --coords_file $FILE --x_index_file $FILE --y_index_file $FILE
---x_feature_bed_file $FILE --y_feature_bed_file $FILE
-
-options:
-  -h, --help                show this help message and exit
-  --coords_file FILE        nucmer coordinates file generated with -T and -l flags; x axis fasta
-                            should be the query sequence and y axis fasta should be the subject
-                            sequence (i.e. nucmer x.fasta y.fasta)
-  --paf_file FILE           minimap2 paf file generated with -c flag or FastGA paf file with the
-                            "de" tag available; x-axis fasta should be the query sequence and y-axis
-                            fasta should be the subject sequence (i.e. minimap2/FastGA x.fasta y.fasta)
-  --x_index_file FILE       samtools .fai file of fasta to be on x-axis of dotplot
-  --y_index_file FILE       samtools .fai file of fasta to be on y-axis of dotplot
-  --threshold FLOAT         (optional) minimum nucleotide identity of matches to be plotted; default is 90
-  --size_threshold FLOAT    (optional) minimum length of matches to be plotted; default is 1000
-  --plot_title STR          (optional) plot title; default is 'HyraxDotPlot'
-  --output_prefix STR       (optional) output file name prefix; default is hyraxdotplot
-  --plot_width INT          (optional) plot width; default is 800
-  --plot_height INT         (optional) plot height; default is 600
-  --x_feature_bed_file FILE (optional) qualitative bed file for x-axis fasta to be loaded as
-                            highlighted regions on dot plot
-  --y_feature_bed_file FILE (optional) qualitative bed file for y-axis fasta to be loaded as
-                            highlighted regions on dot plot
-  --curation_mode           (optional) flag that adds tap tool and allows you to select sequences of interest
+```bash
+source .venv/bin/activate
 ```
 
-<p align="center">
-<img src="https://github.com/user-attachments/assets/4639984e-d080-4a25-ba06-2b6e945d3324">
-</p>
+On Windows:
 
-### 3. Load track bed files
-
-<div align="justify">
-
-In addition to loading bed files as highlighted regions on the dot plot, HyraxDotPlot can also load "quantitative" bed files as tracks which run parallel to the axes their respective fastas are loaded on, referred to as "track bed files". You may load a single bed file for one of the fastas, or a bed file for each fasta. Below is an example of a bed file which can be loaded in this manner. You can load feature bed files, track bed files, and annotation track bed files on the same plot (or in any combination desired). 
-
-</div>
-
-```
-##the fourth column is used for track bed files, and needs to be numerical
-
-ptg000001l      980000  990000  309
-ptg000005l      0       10000   270
-ptg000009l      0       10000   202
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-<br>
+Install HyraxDotPlot:
 
-```
-python hyraxdotplot.py --coords_file $FILE --x_index_file $FILE --y_index_file $FILE
---x_track_bed_file $FILE --x_track_title $STR --x_track_feature_name $STR --x_track_colour $STR
---y_track_bed_file $FILE --y_track_title $STR --y_track_feature_name $STR --y_track_colour $STR
-
-options:
-  -h, --help                  show this help message and exit
-  --coords_file FILE          nucmer coordinates file generated with -T and -l flags; x axis fasta
-                              should be the query sequence and y axis fasta should be the subject
-                              sequence (i.e. nucmer x.fasta y.fasta)
-  --paf_file FILE             minimap2 paf file generated with -c flag or FastGA paf file with the
-                              "de" tag available; x-axis fasta should be the query sequence and y-axis
-                              fasta should be the subject sequence (i.e. minimap2/FastGA x.fasta y.fasta)
-  --x_index_file FILE         samtools .fai file of fasta to be on x-axis of dotplot
-  --y_index_file FILE         samtools .fai file of fasta to be on y-axis of dotplot
-  --threshold FLOAT           (optional) minimum nucleotide identity of matches to be plotted; default is 90
-  --size_threshold FLOAT      (optional) minimum length of matches to be plotted; default is 1000
-  --plot_title STR            (optional) plot title; default is 'HyraxDotPlot Interactive Dot Plot'
-  --output_prefix STR         (optional) output file name prefix; default is hyraxdotplot
-  --plot_width INT            (optional) plot width; default is 800
-  --plot_height INT           (optional) plot height; default is 600
-  --x_track_bed_file FILE     (optional) quantitative bed file to be loaded as a track for
-                              x-axis fasta, e.g. windowed coverage bed file
-  --x_track_title STR         (optional) plot title for track loaded on x-axis fasta
-  --x_track_feature_name STR  (optional) feature name for track loaded on x-axis fasta
-  --x_track_colour STR        (optional) colour of track loaded on x-axis fasta; default is #56B4E9
-  --y_track_bed_file FILE     (optional) quantitative bed file to be loaded as a track for
-                              y-axis fasta, e.g. windowed coverage bed file
-  --y_track_title STR         (optional) plot title for track loaded on y-axis fasta
-  --y_track_feature_name STR  (optional) feature name for track loaded on y-axis fasta
-  --y_track_colour STR        (optional) colour of track loaded on y-axis fasta; default is #f49ac2
-  --curation_mode             (optional) flag that adds tap tool and allows you to select sequences of interest
+```bash
+python -m pip install .
 ```
 
-<p align="center">
-<img src="https://github.com/user-attachments/assets/30d4fea5-d999-46a1-b319-a865e5a70e19">
-</p>
+## Quick start
 
-### 4. Load annotation track bed files
+Launch the application:
 
-<div align="justify">
-  
-HyraxDotPlot can also load "qualitative" bed files as tracks which run parallel to the axes their respective fastas are loaded on, referred to as "annotation bed files". You may load a single bed file for one of the fastas, or a bed file for each fasta. Below is an example of a bed file which can be loaded in this manner. You can load feature bed files, track bed files, and annotation track bed files on the same plot (or in any combination desired).
-
-</div>
-
-```
-##you need: column1=sequence_id, column2=start, column3=end, column4=feature_id, column6=strand
-
-ptg000024l      110474  120107  1at6029 1171.7  +
-ptg000055l      102871  110374  11at6029        694.6   +
-ptg000634l      20162   25100   14at6029        730.3   +
-```
-<br>
-
-```
-python hyraxdotplot.py --coords_file $FILE --x_index_file $FILE --y_index_file $FILE
---x_annotation_bed_file $FILE --y_annotation_bed_file $FILE
-
-options:
-  -h, --help                    show this help message and exit
-  --coords_file FILE            nucmer coordinates file generated with -T and -l flags; x axis fasta
-                                should be the query sequence and y axis fasta should be the subject
-                                sequence (i.e. nucmer x.fasta y.fasta)
-  --paf_file FILE               minimap2 paf file generated with -c flag or FastGA paf file with the
-                                "de" tag available; x-axis fasta should be the query sequence and y-axis
-                                fasta should be the subject sequence (i.e. minimap2/FastGA x.fasta y.fasta)
-  --x_index_file FILE           samtools .fai file of fasta to be on x-axis of dotplot
-  --y_index_file FILE           samtools .fai file of fasta to be on y-axis of dotplot
-  --threshold FLOAT             (optional) minimum nucleotide identity of matches to be plotted; default is 90
-  --size_threshold FLOAT        (optional) minimum length of matches to be plotted; default is 1000
-  --plot_title STR              (optional) plot title; default is 'HyraxDotPlot Interactive Dot Plot'
-  --output_prefix STR           (optional) output file name prefix; default is hyraxdotplot
-  --plot_width INT              (optional) plot width; default is 800
-  --plot_height INT             (optional) plot height; default is 600
-  --x_annotation_bed_file FILE  (optional) gene or repeat annotation bed file for x-axis fasta
-  --y_annotation_bed_file FILE  (optional) gene or repeat annotation bed file for y-axis fasta
-  --curation_mode               (optional) flag that adds tap tool and allows you to select sequences of interest
+```bash
+hyraxdotplot
 ```
 
-<p align="center">
-<img src="https://github.com/user-attachments/assets/ce525138-92e7-4216-a393-fa3d19a5c17c">
-</p>
+HyraxDotPlot will start a local Shiny application and automatically open it in your default web browser.
 
-## Acknowledgements
+![General interface](docs/images/panel.png)
 
-<div align="justify">
-  
-A huge thank you to Dr Claudia C Weber and Dr Ying Sims who have inspired many aspects of HyraxDotPlot and helped me debug it.
 
-</div>
+To generate a dotplot:
 
-## Why hyraxes?
+1. Upload the query assembly FASTA index (see below for explanation of format).
+2. Upload the target assembly FASTA index.
+3. Select the alignment file format.
+4. Upload the alignment file.
+5. Optionally upload query and target coverage files.
+6. Adjust alignment filters and plot appearance.
 
-<div align="justify">
-  
-You may have wondered at some point as you're using this tool or reading this page, where hyraxes are involved at all. They aren't. They're just cute and I like them. I hope you enjoy your plots!
+The query assembly is displayed along the horizontal axis, and the target assembly is displayed along the vertical axis.
 
-</div>
+## Input formats
 
-<div align="center">
-  
-https://github.com/Amjad-Khalaf/HyraxDotPlot/assets/92156267/f20acd50-9cae-45eb-96ae-8394306f93f3
+### Assembly indices
 
-</div>
+Both assemblies require a FASTA index (`.fai`).
+
+FASTA indices can be generated using SAMtools:
+
+```bash
+samtools faidx query.fasta
+samtools faidx target.fasta
+```
+
+Contigs are initially ordered by decreasing sequence length and can subsequently be reordered within the application.
+
+### PAF alignments
+
+HyraxDotPlot supports Pairwise mApping Format (PAF) files containing the `de:f:` divergence tag.
+
+For example, genome alignments can be generated using minimap2:
+
+```bash
+minimap2 -x asm5 -c target.fasta query.fasta > alignment.paf
+```
+
+The alignment identity score is calculated from the gap-compressed sequence divergence:
+
+```
+Identity (%) = 100 × (1 − divergence)
+```
+
+The minimap2 alignment preset should be selected according to the expected divergence between the assemblies.
+
+### NUCMER alignments
+
+HyraxDotPlot also supports tab-separated coordinate files generated using MUMmer.
+
+```bash
+nucmer --prefix=alignment target.fasta query.fasta
+show-coords -T -l -H alignment.delta > alignment.coords
+```
+
+Sequence identity values are obtained directly from the coordinate file.
+
+### Coverage tracks
+
+Optional coverage tracks can be provided for either assembly using a tab-separated BEDGraph-style file containing at least four columns:
+
+| Column | Description |
+|---|---|
+| 1 | Contig name |
+| 2 | Start coordinate |
+| 3 | End coordinate |
+| 4 | Coverage depth |
+
+Example:
+
+```text
+contig_1	0	1000	25.5
+contig_1	1000	2000	32.0
+contig_1	2000	3000	18.5
+contig_2	0	1000	42.0
+```
+
+Coverage coordinates must be zero-based and half-open. Coverage values must be non-negative.
+
+Query coverage is displayed above the dotplot, while target coverage is displayed to its right.
+
+## Interactive visualisation
+
+### Alignment filtering
+
+Alignments can be filtered according to minimum sequence identity, minimum query alignment span and alignment orientation.
+
+### Contig ordering
+
+Open the contig ordering sidebar to rearrange query or target contigs using drag-and-drop controls. This sidebar is found on the right.
+
+Alignment coordinates and coverage tracks are automatically recalculated to reflect the updated contig order.
+
+![Contig reordering panel](docs/images/reordering_panel.png)
+
+
+### Image export
+
+Use the save button in the Bokeh toolbar to export the visualisation as a PNG image.
+
+## Example dataset
+
+Small example datasets are provided in `tests/fixtures/`.
+
+| Input | Example file |
+|---|---|
+| Query assembly | `example.fai` |
+| Target assembly | `target.fai` |
+| PAF alignments | `example.paf` |
+| NUCMER alignments | `example.coords` |
+| Query coverage | `query_coverage.bed` |
+| Target coverage | `target_coverage.bed` |
+
+When using these small example datasets, set the minimum query alignment span to 0 bp to display the example alignments.
+
+## Software architecture
+
+I implemented a modular, layered architecture that separates genomic data processing, visualisation and user interface logic. I hope this separation improves maintainability, extensibility and testability.
+
+### Package structure
+
+```text
+HyraxDotPlot/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── src/
+│   └── hyraxdotplot/
+│       ├── __init__.py
+│       ├── cli.py
+│       ├── models.py
+│       ├── assembly.py
+│       ├── coverage.py
+│       ├── validation.py
+│       ├── filtering.py
+│       ├── projection.py
+│       ├── parsers/
+│       │   ├── paf.py
+│       │   ├── nucmer.py
+│       │   └── bed.py
+│       ├── plotting/
+│       │   ├── config.py
+│       │   ├── dotplot.py
+│       │   ├── tracks.py
+│       │   └── layout.py
+│       └── app/
+│           ├── app.py
+│           ├── ui.py
+│           ├── server.py
+│           ├── data.py
+│           ├── embed.py
+│           ├── ordering.py
+│           └── www/
+├── tests/
+│   └── fixtures/
+├── docs/
+├── pyproject.toml
+└── README.md
+```
+
+### Architectural components
+
+| Component | Responsibility |
+|---|---|
+| Data models | Define structured representations of contigs, alignments and coverage windows using Python dataclasses. |
+| Assembly management | Manage contig lengths, ordering, offsets and global genomic coordinates. |
+| Parsers | Convert external alignment and coverage file formats into standardised internal data models. |
+| Validation | Verify input consistency, contig identifiers and genomic coordinate boundaries. |
+| Filtering | Select alignments according to user-defined filtering criteria. |
+| Projection | Transform contig-relative coordinates into global assembly coordinates. |
+| Plotting | Construct Bokeh dotplots, coverage tracks and combined visualisation layouts. |
+| Application | Manage the Shiny user interface, reactive state, file uploads and user interactions. |
+| Testing | Verify individual components using pytest and representative input fixtures. |
+
+### Data processing workflow
+
+The application processes genomic data through a series of independent stages:
+
+1. **Parsing:** Input files are converted into the standardised Python data models defined.
+2. **Validation:** Alignments and coverage windows are checked against their corresponding assemblies.
+3. **Filtering:** Alignments are selected according to user-defined identity, length and orientation thresholds.
+4. **Coordinate projection:** Contig-relative coordinates are transformed into global coordinates according to the current contig ordering.
+5. **Visualisation:** Projected alignments and optional coverage tracks are rendered using Bokeh.
+6. **Interaction:** Shiny manages reactive updates in response to changes in filtering, contig ordering and plot configuration.
+
+#### Architecture overview
+
+```mermaid
+flowchart TD
+    A[FAI files] --> D[Parsing and data models]
+    B[PAF / NUCMER files] --> D
+    C[BEDGraph files] --> D
+
+    D --> E[Input validation]
+    E --> F[Alignment filtering]
+    E --> G[Coordinate projection]
+    F --> G
+    G --> H[Bokeh visualisation]
+    H --> I[Shiny application]
+    I --> J[Interactive browser interface]
+
+    I -. Alignment filters .-> F
+    I -. Contig ordering .-> G
+    I -. Plot configuration .-> H
+
+    classDef core fill:#e3f2fd,stroke:#1976d2,color:#222
+    classDef plotting fill:#ede9fe,stroke:#7c3aed,color:#222
+    classDef app fill:#e0f2f1,stroke:#00897b,color:#222
+
+    class D,E,F,G core
+    class H plotting
+    class I,J app
+```
+
+## Development
+
+Install HyraxDotPlot with development dependencies:
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+Launch the application in development mode:
+
+```bash
+shiny run --reload --launch-browser src/hyraxdotplot/app/app.py
+```
+
+Run the unit tests:
+
+```bash
+python -m pytest -v
+```
+
+Generate a test coverage report:
+
+```bash
+python -m pytest --cov=hyraxdotplot --cov-report=term-missing
+```
+
+Format and lint the source code:
+
+```bash
+ruff format src tests
+ruff check src tests
+```
+
+Automated testing and code quality checks are performed using GitHub Actions.
+
+## Built with
+
+- Python
+- Shiny for Python
+- Bokeh
+- Matplotlib
+- SortableJS
+- pytest
+- Ruff
+
+## Pull requests
+
+Pull requests are absolutely welcome.
+
+## License
+
+See the LICENSE file for licensing information.
+
+## AI Declaration
+
+AI assistance was used for generating and debugging some of the parts of the software. No code was simply copy-pasted. All code was manually written by me, tested and verified.
