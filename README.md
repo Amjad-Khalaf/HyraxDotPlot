@@ -16,7 +16,7 @@
 
 HyraxDotPlot is an interactive genome visualisation application designed for exploring pairwise genome alignments and assembly structure. It enables the generation of dot plots with optional sequence coverage tracks along the query and target genomes.
 
-Version 3 is a substantial rewrite. It introduces a browser-based interface built using Shiny for Python and Bokeh with interactive alignment filtering, a modular code architecture and automated unit testing. Sorry this took a long time for me to implement!
+Version 3 is a bit of a substantial rewrite. It introduces a browser-based interface built using Shiny for Python and Bokeh with interactive alignment filtering, a modular code architecture and automated unit testing. Sorry this took a long time for me to implement!
 
 ![HyraxDotPlot_interface](docs/images/screenshot.png)
 
@@ -24,8 +24,8 @@ Version 3 is a substantial rewrite. It introduces a browser-based interface buil
 
 - Interactive genome-wide dotplots, with zooming and panning.
 - Support for minimap2 PAF and MUMmer NUCMER coordinate files.
-- Alignment filtering by sequence identity, alignment length and orientation.
-- Optional query and target coverage tracks.
+- Interactive alignment filtering by sequence identity, alignment length and orientation.
+- Optional query and target sequence coverage tracks.
 - Interactive drag-and-drop contig ordering.
 - Customisable plot appearance and dimensions.
 - PNG image export.
@@ -196,11 +196,8 @@ Small example datasets are provided in `tests/fixtures/`.
 | Query coverage | `query_coverage.bed` |
 | Target coverage | `target_coverage.bed` |
 
-When using these small example datasets, set the minimum query alignment span to 0 bp to display the example alignments.
 
 ## Software architecture
-
-I implemented a modular, layered architecture that separates genomic data processing, visualisation and user interface logic. I hope this separation improves maintainability, extensibility and testability.
 
 ### Package structure
 
@@ -259,7 +256,7 @@ HyraxDotPlot/
 
 ### Data processing workflow
 
-The application processes genomic data through a series of independent stages:
+There are several independent stages that uploaded data is taken through:
 
 1. **Parsing:** Input files are converted into the standardised Python data models defined.
 2. **Validation:** Alignments and coverage windows are checked against their corresponding assemblies.
@@ -301,7 +298,7 @@ flowchart TD
 
 I love hyraxes, that's all. No hyraxes have been substantially involved in the creation of this project.
 
-[Hyrax chewing](docs/videos/hyrax.mp4)
+https://github.com/user-attachments/assets/e6a748ec-6cb7-4e2f-ad5a-ce93e5d7b946
 
 ## Development
 
