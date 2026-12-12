@@ -29,6 +29,5 @@ def embed_bokeh_plot(plot: LayoutDOM, height: int = 550):
     return ui.tags.iframe(
         srcdoc=html,
         title="Interactive genome alignment dotplot",
-        sandbox="allow-scripts allow-downloads",
         class_="dotplot-iframe",
     )
