@@ -1,0 +1,32 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Packaging and distribution
+*.egg-info/
+build/
+dist/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Linting
+.ruff_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary development files
+/debug_coverage.html
+/debug_coverage.py
+/debug_layout.html
+/debug_layout.py
+/generate_favicon.py

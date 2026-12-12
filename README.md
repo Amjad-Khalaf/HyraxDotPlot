@@ -12,6 +12,7 @@
     <img src="https://img.shields.io/badge/version-3.0.0-blue">
     <img src="https://img.shields.io/badge/python-3.10%2B-blue">
     <img src="https://github.com/Amjad-Khalaf/HyraxDotPlot/actions/workflows/ci.yml/badge.svg">
+    <img src="https://img.shields.io/badge/License-MIT-green.svg" alt = "MIT License">
 </p>
 
 HyraxDotPlot is an interactive genome visualisation application designed for exploring pairwise genome alignments and assembly structure. It enables the generation of dot plots with optional sequence coverage tracks along the query and target genomes.
