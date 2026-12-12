@@ -1,0 +1,2 @@
+[console_scripts]
+hyraxdotplot = hyraxdotplot.cli:main
