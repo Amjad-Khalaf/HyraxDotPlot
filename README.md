@@ -1,5 +1,3 @@
-# HyraxDotPlot
-
 <p align="center">
     <img src="docs/images/logo.png" width="350" alt="HyraxDotPlot">
 </p>
@@ -16,9 +14,9 @@
     <img src="https://github.com/Amjad-Khalaf/HyraxDotPlot/actions/workflows/ci.yml/badge.svg">
 </p>
 
-HyraxDotPlot is an interactive genome visualisation application designed for exploring pairwise genome alignments. It enables the generation of dot plots from a given pairwise genome alignment, and the loading of coverage tracks along the query and target genomes.
+HyraxDotPlot is an interactive genome visualisation application designed for exploring pairwise genome alignments and assembly structure. It enables the generation of dot plots with optional sequence coverage tracks along the query and target genomes.
 
-Version 3 introduces a redesigned browser-based interface built using Shiny for Python and Bokeh, alongside a modular architecture and automated unit testing. Sorry this took a long time for me to implement!
+Version 3 is a substantial rewrite. It introduces a browser-based interface built using Shiny for Python and Bokeh with interactive alignment filtering, a modular code architecture and automated unit testing. Sorry this took a long time for me to implement!
 
 ![HyraxDotPlot_interface](docs/images/screenshot.png)
 
@@ -46,7 +44,7 @@ Version 3 introduces a redesigned browser-based interface built using Shiny for 
 Clone the repository:
 
 ```bash
-git clone https://github.com/USERNAME/HyraxDotPlot.git
+git clone https://github.com/Amjad-Khalaf/HyraxDotPlot.git
 cd HyraxDotPlot
 ```
 
@@ -299,6 +297,12 @@ flowchart TD
     class I,J app
 ```
 
+## Why hyraxes?
+
+I love hyraxes, that's all. No hyraxes have been substantially involved in the creation of this project.
+
+[Hyrax chewing](docs/videos/hyrax.mp4)
+
 ## Development
 
 Install HyraxDotPlot with development dependencies:
@@ -344,9 +348,9 @@ Automated testing and code quality checks are performed using GitHub Actions.
 - pytest
 - Ruff
 
-## Pull requests
+## Contributing
 
-Pull requests are absolutely welcome.
+Contributions and pull requests are absolutely welcome. For substantial changes or new features, please consider opening an issue first to discuss.
 
 ## License
 
@@ -354,4 +358,4 @@ See the LICENSE file for licensing information.
 
 ## AI Declaration
 
-AI assistance was used for generating and debugging some of the parts of the software. No code was simply copy-pasted. All code was manually written by me, tested and verified.
+Generative AI assistance was used during the development of this version for some software architecture planning, code development, debugging, and documentation. All code was manually written, tested, and implemented by me.
